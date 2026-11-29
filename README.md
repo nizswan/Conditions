@@ -26,7 +26,7 @@ docker compose up --build -d
 Invoke-RestMethod http://localhost:8000/health
 ```
 
-The setup script creates the local database password in `backend/.env` if it does not already exist. Give Docker a moment to finish starting before checking health. To inspect startup problems, run `docker compose logs api db` from this folder.
+The setup script creates the local database password in `backend/.env` if it does not already exist. It also starts one hidden helper that automatically connects emulators and authorized USB devices, including after they restart. Allow a few seconds after a device starts. The helper runs until you sign out of Windows; run these startup commands again after restarting your computer. Give Docker a moment to finish starting before checking health. To inspect startup problems, run `docker compose logs api db` from this folder.
 
 ### 3. Connect and run the Android app
 
@@ -35,7 +35,6 @@ Open the project folder in Android Studio and let Gradle sync. Start one emulato
 Still in the `backend` folder, run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\connect-device.ps1
 cd ..
 .\gradlew.bat assembleDebug
 .\gradlew.bat installDebug
@@ -43,7 +42,7 @@ cd ..
 
 Open **Conditions** on the device and sign up. You can also use Android Studio's **Run** button to build, install, and launch the app. The APK from `assembleDebug` is at `app/build/outputs/apk/debug/app-debug.apk`.
 
-The connection script forwards the device's `127.0.0.1:8000` to the backend on your computer using ADB. Run it again after restarting the emulator or reconnecting the phone. For an emulator, it also tries to sync your computer's Windows location; a physical phone uses its own location. See [the backend README](backend/README.md) for location setup and account details.
+The setup helper forwards the device's `127.0.0.1:8000` to the backend on your computer using ADB automatically. For optional Windows location sync on an emulator, run `powershell -ExecutionPolicy Bypass -File .\backend\connect-device.ps1` from the project folder after starting the emulator; a physical phone uses its own location. See [the backend README](backend/README.md) for location setup and account details.
 
 ### 4. Stop or restart the backend
 
@@ -54,7 +53,7 @@ cd backend
 docker compose down
 ```
 
-To start it again, run `docker compose up -d`. After backend code changes, use `docker compose up --build -d`. Accounts stay in the Docker database volume when you stop it; `docker compose down -v` deletes that database.
+To start it again, repeat the commands in step 2. Accounts stay in the Docker database volume when you stop it; `docker compose down -v` deletes that database.
 
 Libraries, attachment references, history, and settings stay on the Android device. The backend handles accounts and sessions. Updating the installed app keeps local data; uninstalling it or clearing its storage removes that data. Weather needs internet access and a current location. Generated build files, local settings, and `backend/.env` are excluded from Git.
 

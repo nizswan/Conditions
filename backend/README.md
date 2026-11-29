@@ -5,9 +5,9 @@ PostgreSQL stores users and sessions. Docker runs both services.
 
 ## Start
 
-Open Docker Desktop and wait for the engine to start. In PowerShell:
+Open Docker Desktop and wait for the engine to start. In PowerShell, from the cloned project folder:
 
-    cd Z:\Conditions\backend
+    cd backend
     powershell -ExecutionPolicy Bypass -File .\setup.ps1
     docker compose up --build -d
 
@@ -16,13 +16,18 @@ Check:
     Invoke-RestMethod http://localhost:8000/health
     docker compose logs api
 
-Start the Android Studio emulator (or connect one USB-debugging phone), then run:
+Start the Android Studio emulator (or connect an authorized USB-debugging phone).
+Setup starts one hidden helper that restores the backend connection automatically
+within a few seconds, including after emulator restarts or USB reconnections.
+It runs until you sign out of Windows. Repeat the startup commands above after
+restarting your computer.
+
+For optional Windows location sync on an emulator, run:
 
     powershell -ExecutionPolicy Bypass -File .\connect-device.ps1
 
 Run the Android app. It uses http://127.0.0.1:8000 through ADB reverse port
 forwarding to reach your computer, without requesting local-network permission.
-Run the script again after restarting the emulator or reconnecting the device.
 The backend still listens only on localhost.
 
 For an emulator, this script also checks Windows Location and starts a hidden
