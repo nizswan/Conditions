@@ -1,6 +1,6 @@
 # Conditions
 
-Conditions is a Java Android app for organizing content around the conditions it was saved in and the conditions needed to open it. You put photos, audio, and documents into libraries, then use things like time, location, battery, Wi-Fi, Bluetooth, history, and weather to control when those libraries are available. The Web screen lets you explore the saved content through those same kinds of readings.
+Conditions is a Java Android app for organizing content around the conditions it was saved in and the conditions needed to open it. You put photos, audio, and documents into libraries, then use things like time, location, battery, Wi-Fi, Bluetooth, history, and weather to control when those libraries are available to view. The Web screen lets you explore the saved content through those same kinds of readings.
 
 ## Download, build, and run locally
 
