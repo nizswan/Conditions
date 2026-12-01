@@ -7,6 +7,7 @@ PostgreSQL stores users and sessions. Docker runs both services.
 
 Start Docker Desktop (or Docker Engine with the Compose plugin on Linux).
 Wait for the engine to start. No separate Python or PostgreSQL installation is needed.
+Android Studio and Java are needed only to build/run the Android app, not to check this backend.
 
 ### Windows (PowerShell)
 
@@ -29,7 +30,7 @@ restarting your computer.
 
 ### macOS and Linux (terminal)
 
-From the extracted or cloned project folder, with `openssl` available:
+From the extracted or cloned project folder, with `openssl` and `curl` available:
 
 ```bash
 cd backend
@@ -37,8 +38,13 @@ if [ ! -f .env ]; then
     password=$(openssl rand -hex 32) && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env
 fi
 docker compose up --build -d
-curl http://localhost:8000/health
+curl --fail --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8000/health
 ```
+
+The Dockerfile runs `RUN chmod 644 app.py` during the build so the API can read
+its source when files come from an external drive with restrictive permissions.
+No separate terminal `chmod` command is needed for the backend. The health
+command retries while the API starts.
 
 Keep `.env` for later runs; an existing database retains its original password.
 After starting one emulator or connecting an authorized USB-debugging phone, run:

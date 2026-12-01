@@ -4,7 +4,9 @@ Conditions is a Java Android app for organizing content around the conditions it
 
 ## Download, build, and run locally
 
-You need Git (unless you download the ZIP), Docker running, and Android Studio with Android SDK 37 and SDK Platform-Tools installed. Use Docker Desktop on Windows or macOS; on Linux, Docker Engine with the Docker Compose plugin also works. The project's Gradle daemon configuration uses JDK 25. Docker runs the Flask login backend and PostgreSQL database; the Android app runs on an emulator or phone. Internet access is needed for the initial dependency downloads.
+To run the backend, you need Git (unless you download the ZIP), Docker with Docker Compose running, and internet access for the initial dependency downloads. Use Docker Desktop on Windows or macOS; on Linux, Docker Engine with the Docker Compose plugin also works. Docker runs the Flask login backend and PostgreSQL database. You can complete steps 1 and 2 to check the backend without installing Android Studio, Java, Python, or PostgreSQL separately.
+
+To build and run the Android app in step 3, you also need Android Studio with Android SDK 37 and SDK Platform-Tools installed. The project's Gradle daemon configuration uses JDK 25. The Android app runs on an emulator or phone.
 
 ### 1. Get the project
 
@@ -28,7 +30,7 @@ Invoke-RestMethod http://localhost:8000/health
 
 The setup script creates the local database password in `backend/.env` if it does not already exist. It also starts one hidden helper that automatically connects emulators and authorized USB devices, including after they restart. Allow a few seconds after a device starts. The helper runs until you sign out of Windows; run these startup commands again after restarting your computer.
 
-**macOS and Linux (terminal)** — from the project folder, with `openssl` available:
+**macOS and Linux (terminal)** — from the project folder, with `openssl` and `curl` available:
 
 ```bash
 cd backend
@@ -36,10 +38,12 @@ if [ ! -f .env ]; then
     password=$(openssl rand -hex 32) && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env
 fi
 docker compose up --build -d
-curl http://localhost:8000/health
+curl --fail --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8000/health
 ```
 
 This creates the database password only when `.env` is missing. Keep that file for later runs; an existing database retains its original password. macOS/Linux do not use the PowerShell helper scripts.
+
+The Dockerfile includes `RUN chmod 644 app.py` so the API can read its source even when the project is on an external drive with restrictive file permissions. Docker applies this during `docker compose up --build -d`; no separate terminal `chmod` command is needed for the backend. The health command retries while the API starts.
 
 On all platforms, give Docker a moment to finish starting before checking health. A successful check returns `{"status":"ok"}`. To inspect startup problems, run `docker compose logs api db` from the `backend` folder. No separate Python or PostgreSQL installation is needed.
 
