@@ -43,7 +43,7 @@ def initialize():
         """)
         db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ")
         db.execute("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS previous_login_at TIMESTAMPTZ")
-        # Keep existing valid logins too; do not bring back already expired sessions.
+        # keep valid logins without reviving expired sessions
         db.execute("UPDATE sessions SET expires_at = 'infinity' WHERE expires_at > now() AND expires_at < 'infinity'")
 
 
@@ -117,7 +117,7 @@ def signin():
     with database() as db:
         user = db.execute("SELECT * FROM users WHERE username = %s",
                           (data["username"].lower(),)).fetchone()
-        # Check a hash even for unknown users to reduce timing differences.
+        # check a hash for unknown users too, to reduce timing differences
         valid = check_password_hash(user["password_hash"] if user else DUMMY_HASH,
                                     data["password"])
         if not user or not valid:

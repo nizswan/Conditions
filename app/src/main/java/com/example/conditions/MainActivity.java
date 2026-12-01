@@ -24,7 +24,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    // 0 = initial choice, 1 = sign in, 2 = sign up.
+    // 0 = initial choice, 1 = sign in, 2 = sign up, 3 = signed in
     private int screen = 0;
     private Auth auth;
     private boolean busy;
@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
-    // Keep the same visit when the screen rotates.
+    // avoid counting rotation as a new visit
     public static class VisitState extends androidx.lifecycle.ViewModel {
         long id;
         long previous;
@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
         visit = new androidx.lifecycle.ViewModelProvider(this).get(VisitState.class);
 
         auth = new Auth(this);
-        // Rebuild the screen using the account saved on this device.
+        // rebuild from the saved account instead of restoring old fragments
         if (savedInstanceState != null) {
             getSupportFragmentManager().getFragments().forEach(fragment ->
                     getSupportFragmentManager().beginTransaction().remove(fragment).commitNow());
@@ -87,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
         });
         updateStrength(((EditText) findViewById(R.id.password)).getText().toString());
 
-        // Keep future content clear of the system bars.
+        // keep content clear of system bars and the keyboard
         ViewCompat.setOnApplyWindowInsetsListener(mainLayout, (view, insets) -> {
             Insets systemBars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
                     if (screen != 3) showLibrary(userName);
                 } else {
                     if (screen == 3) {
-                        // The server explicitly rejected the saved session.
+                        // return to sign-in when the server rejects the session
                         finishHistoryVisit();
                         screen = 0;
                         Toast.makeText(this, error, Toast.LENGTH_LONG).show();

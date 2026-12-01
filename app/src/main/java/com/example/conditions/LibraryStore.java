@@ -150,7 +150,7 @@ final class LibraryStore extends SQLiteOpenHelper {
         getWritableDatabase().update("libraries", values, "id = ? AND username = ?",
                 new String[]{"" + id, username.toLowerCase(Locale.ROOT)});
     }
-    // Choices come only from explicitly saved rules, never from a device scan.
+    // offer saved rule choices without scanning nearby devices
     JSONArray choices(String username, String type) {
         JSONArray result = new JSONArray();
         try (Cursor saved = getReadableDatabase().rawQuery("SELECT piece FROM choices WHERE username = ? AND type = ? ORDER BY identity",

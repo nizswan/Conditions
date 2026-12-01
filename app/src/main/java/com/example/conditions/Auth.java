@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Talks to the local backend through ADB port forwarding. */
+// reach the local backend through adb forwarding
 public class Auth {
     private static final String SERVER = "http://127.0.0.1:8000";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -35,7 +35,7 @@ public class Auth {
                 token = null;
             }
         } else {
-            // Older installs saved just a token. /me will fill in the account details.
+            // older installs only have a token; /me fills in account details
             token = saved;
         }
     }
@@ -113,7 +113,7 @@ public class Auth {
             } finally {
                 if (connection != null) connection.disconnect();
             }
-            // A network failure does not mean the user signed out.
+            // keep the session when the network is unavailable
             if (user == null && savedUser != null) {
                 user = savedUser;
                 error = null;
@@ -288,7 +288,7 @@ public class Auth {
                 connection.setRequestProperty("Authorization", "Bearer " + oldToken);
                 connection.getResponseCode();
             } catch (java.io.IOException ignored) {
-                // Still sign out locally if the backend is offline.
+                // allow local sign-out while the backend is offline
             } finally {
                 if (connection != null) connection.disconnect();
                 main.post(finished);

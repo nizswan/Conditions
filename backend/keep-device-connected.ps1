@@ -1,4 +1,4 @@
-# Keep ADB forwarding available when an emulator or USB device reconnects.
+# restore adb forwarding after device reconnections
 param([Parameter(Mandatory = $true)][string]$AdbPath)
 
 $created = $false

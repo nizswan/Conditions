@@ -27,7 +27,7 @@ public class UploadFragment extends LiveConditionsFragment {
 
     private void registerPickers() {
         String username = requireArguments().getString("username", "");
-        // Stable keys let results return even if Android recreates the activity.
+        // keep picker results working after activity recreation
         files = requireActivity().getActivityResultRegistry().register("payload_files_" + username, this,
             new ActivityResultContracts.OpenMultipleDocuments(), selected -> {
                 for (Uri uri : selected) {

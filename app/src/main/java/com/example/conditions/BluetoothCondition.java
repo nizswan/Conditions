@@ -71,7 +71,7 @@ final class BluetoothCondition {
                 known = true;
                 return context.getString(R.string.bluetooth_none);
             }
-            // Android 17 checks connections directly without waiting for optional profiles.
+            // use direct connection checks on android 17 to avoid waiting for profiles
             if (!started && Build.VERSION.SDK_INT < 37) {
                 started = true;
                 startedAt = android.os.SystemClock.elapsedRealtime();
@@ -80,7 +80,7 @@ final class BluetoothCondition {
                 if (Build.VERSION.SDK_INT >= 28) requestProfile(BluetoothProfile.HEARING_AID);
                 if (Build.VERSION.SDK_INT >= 33) requestProfile(BluetoothProfile.LE_AUDIO);
             }
-            // Query current connections, not just the saved list of paired devices.
+            // paired devices may be disconnected, so check current connections
             Set<BluetoothDevice> connected = new HashSet<>();
             for (BluetoothProfile profile : profiles.values()) connected.addAll(profile.getConnectedDevices());
             connected.addAll(manager.getConnectedDevices(BluetoothProfile.GATT));

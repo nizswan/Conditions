@@ -30,7 +30,7 @@ final class WifiCondition {
         } catch (SecurityException error) { return null; }
     }
 
-    // Read only the connected network name. No scanning or location coordinates.
+    // read the connected network without scanning or collecting coordinates
     @SuppressWarnings("deprecation")
     static String getName(Context context) {
         if (!hasPermission(context)) return context.getString(R.string.wifi_permission_needed);

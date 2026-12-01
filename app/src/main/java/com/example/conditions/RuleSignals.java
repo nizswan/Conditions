@@ -15,7 +15,7 @@ final class RuleSignals implements ConditionRule.Reading {
     long updated;
     final Map<String, String> devices = new LinkedHashMap<>();
 
-    // Preserve the submission readings; later edits do not replace this snapshot.
+    // keep saved readings unchanged when rules are edited
     JSONObject snapshot() {
         JSONObject saved = new JSONObject();
         try {
@@ -87,7 +87,7 @@ final class RuleSignals implements ConditionRule.Reading {
                     float[] distance = new float[1];
                     Location.distanceBetween(location.getLatitude(), location.getLongitude(), piece.optDouble("lat"), piece.optDouble("lon"), distance);
                     double radius = piece.optDouble("radius");
-                    // An accuracy circle crossing the boundary cannot reliably establish inside or outside.
+                    // treat boundary overlap as uncertain because of location accuracy
                     if (distance[0] + location.getAccuracy() <= radius) matches = true;
                     else if (distance[0] - location.getAccuracy() > radius) matches = false;
                 }

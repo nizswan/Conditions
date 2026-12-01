@@ -1,4 +1,4 @@
-# Run after starting your emulator or connecting a phone with USB debugging.
+# requires a running emulator or an authorized usb-debugging phone
 $adbPath = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
 if (-not (Test-Path -LiteralPath $adbPath)) {
     $adbPath = 'adb'
@@ -9,7 +9,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Output 'App connected to the local backend without local-network permission.'
 
-# Give an emulator this computer's Windows location. Never override a real phone.
+# sync the computer location only to emulators; phones keep their own location
 $device = (& $adbPath get-serialno).Trim()
 if ($device -match '^emulator-[0-9]+$') {
     $syncScript = Join-Path $PSScriptRoot 'sync-emulator-location.ps1'

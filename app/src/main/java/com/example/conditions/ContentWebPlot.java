@@ -40,7 +40,7 @@ final class ContentWebPlot extends FrameLayout {
             }
             categories.sort(String.CASE_INSENSITIVE_ORDER);
             if (!categories.isEmpty()) {
-                // Spread hues across the whole palette, then assign them reproducibly without replacement.
+                // spread colors across the palette and keep assignments reproducible
                 for (int i = 0; i < categories.size(); i++) {
                     float hue = (217f + 360f * i / categories.size()) % 360f;
                     categoryColors.add(i == 0 ? LOW_COLOR : android.graphics.Color.HSVToColor(new float[]{hue, .80f, .86f}));
@@ -204,7 +204,7 @@ final class ContentWebPlot extends FrameLayout {
             paint.setTextAlign(!x ? Paint.Align.RIGHT : axis.ticks() == 1 ? Paint.Align.CENTER
                     : i == 0 ? Paint.Align.LEFT : i == axis.ticks() - 1 ? Paint.Align.RIGHT : Paint.Align.CENTER);
             String value = axis.tickLabel(i);
-            // Wrap labels into short lines so categorical positions remain readable.
+            // wrap category labels so they stay readable
             int limit = x ? 14 : 12;
             int line = 0;
             while (!value.isEmpty()) {

@@ -34,7 +34,7 @@ final class GpsCondition implements LocationListener {
                 return context.getString(R.string.gps_disabled);
             }
             if (!listening) {
-                // Reuse a recent GPS fix instead of starting empty on every tab change.
+                // reuse a recent fix so tab changes do not clear the location
                 location = manager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
                 requestedAt = SystemClock.elapsedRealtime();
                 manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this);
@@ -47,7 +47,7 @@ final class GpsCondition implements LocationListener {
                             });
                 }
             }
-            // Do not present an old fix as the current position.
+            // discard stale fixes so old positions are not shown as current
             if (location == null || SystemClock.elapsedRealtimeNanos()
                     - location.getElapsedRealtimeNanos() > 120_000_000_000L) {
                 return context.getString(SystemClock.elapsedRealtime() - requestedAt < 30000

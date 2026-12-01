@@ -26,7 +26,7 @@ public class ContextWebFragment extends LiveConditionsFragment {
                             ? java.util.TimeZone.getDefault().getID() : savedTime.optString("timezone", "UTC"));
                     java.util.Calendar localDate = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(zone));
                     localDate.setTimeInMillis(savedAt.longValue());
-                    // Plot calendar days independently of the time of day or daylight saving changes.
+                    // keep calendar days independent of time and daylight saving changes
                     java.util.Calendar date = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
                     date.clear();
                     date.set(localDate.get(java.util.Calendar.YEAR), localDate.get(java.util.Calendar.MONTH),
@@ -211,7 +211,7 @@ public class ContextWebFragment extends LiveConditionsFragment {
         for (Item item : items) if (!hiddenItems.contains(item.id)) sampled.add(item);
         int eligibleCount = sampled.size();
         getView().findViewById(R.id.web_reshuffle).setEnabled(displayLimit > 0 && eligibleCount > displayLimit);
-        // Sampling happens before checking axes, so changing axes or weights never replaces an item.
+        // sample first so axis and weight changes keep the same items
         if (displayLimit > 0 && sampled.size() > displayLimit) {
             java.util.Collections.shuffle(sampled, new java.util.Random(shuffleSeed ^ libraryId));
             sampled = new ArrayList<>(sampled.subList(0, displayLimit));
@@ -225,7 +225,7 @@ public class ContextWebFragment extends LiveConditionsFragment {
         label("Showing " + plotted.size() + " of " + sampled.size() + " selected items (" + eligibleCount + " available)");
         if (!plotted.isEmpty()) {
             HorizontalScrollView scroll = new HorizontalScrollView(requireContext());
-            // Axis ranges come from the whole library, including items missing the other axis.
+            // use the whole library for ranges, even when another axis is missing
             ContentWebPlot plot = new ContentWebPlot(requireContext(), items, plotted, horizontal, vertical, color, size, this::openGroup);
             if (neighbors && hasMetric()) {
                 NeighborMetric metric = new NeighborMetric(items, metricWeights);

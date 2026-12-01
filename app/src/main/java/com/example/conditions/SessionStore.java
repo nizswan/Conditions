@@ -11,7 +11,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import java.nio.charset.StandardCharsets;
 
-/** Saves the session token and account details encrypted, outside backups. Never saves passwords. */
+// encrypt session details outside backups; never store passwords
 final class SessionStore {
     private static final String KEY = "conditions_session";
     private final File file;
@@ -63,7 +63,7 @@ final class SessionStore {
         byte[] bytes = new byte[12 + encrypted.length];
         System.arraycopy(cipher.getIV(), 0, bytes, 0, 12);
         System.arraycopy(encrypted, 0, bytes, 12, encrypted.length);
-        // AtomicFile avoids a partially written token after a crash.
+        // write atomically to avoid a partial token after a crash
         android.util.AtomicFile atomic = new android.util.AtomicFile(file);
         java.io.FileOutputStream output = atomic.startWrite();
         try {

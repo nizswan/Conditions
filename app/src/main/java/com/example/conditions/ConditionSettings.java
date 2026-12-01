@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.Locale;
 
-// Each account keeps its own choices, even after signing out.
+// keep choices per account after sign-out
 final class ConditionSettings {
     private final SharedPreferences preferences;
 

@@ -114,7 +114,7 @@ public class LiveConditionsFragment extends Fragment {
             signals.weather = weatherReady ? weather.category : null;
             signals.updated = android.os.SystemClock.elapsedRealtime();
             readingsChanged();
-            // Refresh while this screen is visible so condition values stay current.
+            // keep visible condition readings current
             handler.postDelayed(this, 3000);
         }
     };

@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import java.util.Locale;
 
-// Keep every visit, not just the value displayed on Vault.
+// retain every visit even though vault only shows one
 final class HistoryStore extends SQLiteOpenHelper {
     HistoryStore(Context context) {
         super(context, "history.db", null, 1);

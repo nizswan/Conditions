@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 
-/** The condition builder lives inside the library editor. */
 final class LibraryEditor {
     private final LiveConditionsFragment host;
     private final String username;

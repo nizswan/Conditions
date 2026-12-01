@@ -14,7 +14,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/** Individual files in one library. */
 final class LibraryPage {
     private final LiveConditionsFragment host;
     private final long libraryId;

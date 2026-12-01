@@ -16,7 +16,7 @@ local.properties
 backend/.env
 backend/__pycache__/
 
-# Local IDE state and generated files
+# keep local ide state and generated files out of git
 .idea/
 **/build/
 **/__pycache__/
@@ -24,7 +24,7 @@ backend/__pycache__/
 .venv/
 venv/
 
-# Local credentials and databases
+# keep local credentials and databases out of git
 .env
 .env.*
 *.jks

@@ -68,7 +68,7 @@ final class WeatherCondition {
             loading = true;
             fetch(requestedLocation);
         }
-        // Never display weather from a previous area or an old response as current.
+        // discard stale weather and readings from the previous area
         if (weather != null && !moved && System.currentTimeMillis() - weatherTime <= 3600000) return weather;
         return loading ? "Loading weather…" : "Weather unavailable";
     }
@@ -107,7 +107,7 @@ final class WeatherCondition {
                 label = fromCode(current.getInt("weather_code"), current.getInt("is_day") == 1);
                 text = String.format(Locale.US, "%.1f°F %s", temperature, label);
             } catch (Exception error) {
-                // No made-up temperature or weather if the request fails.
+                // leave weather unavailable when the request fails
             } finally {
                 if (connection != null) connection.disconnect();
             }
@@ -132,7 +132,7 @@ final class WeatherCondition {
         worker.shutdownNow();
     }
 
-    // Open-Meteo uses WMO weather codes.
+    // interpret open-meteo responses using WMO weather codes
     static String fromCode(int code, boolean day) {
         switch (code) {
             case 0: case 1: return day ? "Sunny" : "Clear";

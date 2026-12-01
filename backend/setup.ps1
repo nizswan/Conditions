@@ -1,4 +1,4 @@
-# Generate the database password once without displaying it.
+# keep the existing database password and never print it
 $envPath = Join-Path $PSScriptRoot '.env'
 if (-not (Test-Path -LiteralPath $envPath)) {
     $bytes = New-Object byte[] 32

@@ -138,7 +138,7 @@ public class LibraryFragment extends LiveConditionsFragment {
         if (state == ConditionRule.State.TRUE) return "Conditions met";
         JSONObject pieces = rule.optJSONObject("pieces");
         if (pieces == null) return "No condition set";
-        // Keep NOT and parentheses visible so the reason matches the whole expression.
+        // keep NOT and parentheses so the explanation matches the full rule
         java.util.regex.Matcher tokens = java.util.regex.Pattern.compile("[A-Z][A-Z0-9_]*")
                 .matcher(rule.optString("expression").toUpperCase(java.util.Locale.ROOT));
         StringBuffer label = new StringBuffer();

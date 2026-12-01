@@ -3,7 +3,7 @@ param(
     [string]$Device
 )
 
-# Windows PowerShell 5.1 provides System.Device. No web lookup or API key.
+# use windows powershell 5.1 for System.Device without a web lookup or api key
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Device
 $adbPath = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
