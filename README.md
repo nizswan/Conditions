@@ -47,6 +47,8 @@ The Dockerfile includes `RUN chmod 644 app.py` so the API can read its source ev
 
 On all platforms, give Docker a moment to finish starting before checking health. A successful check returns `{"status":"ok"}`. To inspect startup problems, run `docker compose logs api db` from the `backend` folder. No separate Python or PostgreSQL installation is needed.
 
+The health check confirms that the API can also reach PostgreSQL, so it is a useful first check before signing in from the Android app.
+
 ### 3. Connect and run the Android app
 
 Open the project folder in Android Studio and let Gradle sync. Start one emulator, or connect one Android phone with USB debugging enabled and authorize the computer. The app supports Android 7.0/API 24 and up.

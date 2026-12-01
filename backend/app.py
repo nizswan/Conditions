@@ -75,6 +75,7 @@ def credentials():
 
 @app.get("/health")
 def health():
+    # Check database connectivity as well as API availability.
     with database() as db:
         db.execute("SELECT 1")
     return jsonify(status="ok")
