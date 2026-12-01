@@ -4,7 +4,7 @@ Conditions is a Java Android app for organizing content around the conditions it
 
 ## Download, build, and run locally
 
-These instructions use Windows PowerShell. You need Git (unless you download the ZIP), Docker Desktop running, and Android Studio with Android SDK 37 installed. The project's Gradle daemon configuration uses JDK 25. Docker runs the Flask login backend and PostgreSQL database; the Android app runs on an emulator or phone.
+You need Git (unless you download the ZIP), Docker running, and Android Studio with Android SDK 37 and SDK Platform-Tools installed. Use Docker Desktop on Windows or macOS; on Linux, Docker Engine with the Docker Compose plugin also works. The project's Gradle daemon configuration uses JDK 25. Docker runs the Flask login backend and PostgreSQL database; the Android app runs on an emulator or phone. Internet access is needed for the initial dependency downloads.
 
 ### 1. Get the project
 
@@ -13,11 +13,11 @@ git clone https://github.com/nizswan/Conditions.git
 cd Conditions
 ```
 
-You can also use GitHub's **Code > Download ZIP**, extract it, and open PowerShell inside the extracted project folder.
+You can also extract the submitted ZIP or use GitHub's **Code > Download ZIP**. Open PowerShell on Windows or a terminal on macOS/Linux inside the extracted project folder.
 
 ### 2. Start the backend
 
-From the project folder:
+**Windows (PowerShell)** — from the project folder:
 
 ```powershell
 cd backend
@@ -26,13 +26,28 @@ docker compose up --build -d
 Invoke-RestMethod http://localhost:8000/health
 ```
 
-The setup script creates the local database password in `backend/.env` if it does not already exist. It also starts one hidden helper that automatically connects emulators and authorized USB devices, including after they restart. Allow a few seconds after a device starts. The helper runs until you sign out of Windows; run these startup commands again after restarting your computer. Give Docker a moment to finish starting before checking health. To inspect startup problems, run `docker compose logs api db` from this folder.
+The setup script creates the local database password in `backend/.env` if it does not already exist. It also starts one hidden helper that automatically connects emulators and authorized USB devices, including after they restart. Allow a few seconds after a device starts. The helper runs until you sign out of Windows; run these startup commands again after restarting your computer.
+
+**macOS and Linux (terminal)** — from the project folder, with `openssl` available:
+
+```bash
+cd backend
+if [ ! -f .env ]; then
+    password=$(openssl rand -hex 32) && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env
+fi
+docker compose up --build -d
+curl http://localhost:8000/health
+```
+
+This creates the database password only when `.env` is missing. Keep that file for later runs; an existing database retains its original password. macOS/Linux do not use the PowerShell helper scripts.
+
+On all platforms, give Docker a moment to finish starting before checking health. A successful check returns `{"status":"ok"}`. To inspect startup problems, run `docker compose logs api db` from the `backend` folder. No separate Python or PostgreSQL installation is needed.
 
 ### 3. Connect and run the Android app
 
 Open the project folder in Android Studio and let Gradle sync. Start one emulator, or connect one Android phone with USB debugging enabled and authorize the computer. The app supports Android 7.0/API 24 and up.
 
-Still in the `backend` folder, run:
+**Windows (PowerShell)** — still in the `backend` folder, run:
 
 ```powershell
 cd ..
@@ -40,13 +55,25 @@ cd ..
 .\gradlew.bat installDebug
 ```
 
+**macOS and Linux (terminal)** — start the device, then, still in the `backend` folder, run:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+cd ..
+chmod +x gradlew
+./gradlew assembleDebug
+./gradlew installDebug
+```
+
+For these terminal commands, add the Android SDK's `platform-tools` directory to your `PATH` so `adb` is available. Find the SDK location in Android Studio's SDK Manager. Repeat `adb reverse tcp:8000 tcp:8000` after restarting the emulator or reconnecting the phone. The command connects the device's local backend address to your computer. If Gradle cannot find Java, set `JAVA_HOME` to your JDK installation, or build and run using Android Studio.
+
 Open **Conditions** on the device and sign up. You can also use Android Studio's **Run** button to build, install, and launch the app. The APK from `assembleDebug` is at `app/build/outputs/apk/debug/app-debug.apk`.
 
-The setup helper forwards the device's `127.0.0.1:8000` to the backend on your computer using ADB automatically. For optional Windows location sync on an emulator, run `powershell -ExecutionPolicy Bypass -File .\backend\connect-device.ps1` from the project folder after starting the emulator; a physical phone uses its own location. See [the backend README](backend/README.md) for location setup and account details.
+On Windows, the setup helper forwards the device's `127.0.0.1:8000` to the backend on your computer using ADB automatically. For optional Windows location sync on an emulator, run `powershell -ExecutionPolicy Bypass -File .\backend\connect-device.ps1` from the project folder after starting the emulator. On macOS/Linux, set a location manually in the emulator's **Extended controls > Location**. A physical phone uses its own location on all platforms. See [the backend README](backend/README.md) for location setup and account details.
 
 ### 4. Stop or restart the backend
 
-From the project folder:
+On all platforms, from the project folder:
 
 ```powershell
 cd backend

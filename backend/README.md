@@ -5,7 +5,12 @@ PostgreSQL stores users and sessions. Docker runs both services.
 
 ## Start
 
-Open Docker Desktop and wait for the engine to start. In PowerShell, from the cloned project folder:
+Start Docker Desktop (or Docker Engine with the Compose plugin on Linux).
+Wait for the engine to start. No separate Python or PostgreSQL installation is needed.
+
+### Windows (PowerShell)
+
+From the extracted or cloned project folder:
 
     cd backend
     powershell -ExecutionPolicy Bypass -File .\setup.ps1
@@ -21,6 +26,38 @@ Setup starts one hidden helper that restores the backend connection automaticall
 within a few seconds, including after emulator restarts or USB reconnections.
 It runs until you sign out of Windows. Repeat the startup commands above after
 restarting your computer.
+
+### macOS and Linux (terminal)
+
+From the extracted or cloned project folder, with `openssl` available:
+
+```bash
+cd backend
+if [ ! -f .env ]; then
+    password=$(openssl rand -hex 32) && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env
+fi
+docker compose up --build -d
+curl http://localhost:8000/health
+```
+
+Keep `.env` for later runs; an existing database retains its original password.
+After starting one emulator or connecting an authorized USB-debugging phone, run:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+
+Add the Android SDK's `platform-tools` directory to your `PATH` so `adb` is available.
+Find the SDK location in Android Studio's SDK Manager. Repeat the command after
+emulator restarts or USB reconnections. The PowerShell helper scripts are Windows-only.
+Set emulator location manually in **Extended controls > Location** on macOS/Linux;
+a physical phone uses its own location.
+
+On all platforms, wait for the services to start before checking health. Success
+returns `{"status":"ok"}`. Use `docker compose logs api db` for startup problems.
+See [the main README](../README.md#3-connect-and-run-the-android-app) to build and run the app.
+
+### Optional Windows emulator location sync
 
 For optional Windows location sync on an emulator, run:
 
@@ -41,7 +78,9 @@ guaranteed GPS accuracy. The status file is
 No fixed Orlando/UCF coordinates are used. Each computer supplies its own fix.
 USB-connected physical phones keep their own GPS location.
 
-Stop without deleting accounts:
+### Stop (all platforms)
+
+From the `backend` folder, stop without deleting accounts:
 
     docker compose down
 
